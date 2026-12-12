@@ -1,20 +1,20 @@
 # PulseHz
 
-Windows 游戏刷新率助手 · Per-monitor refresh rate switching for Windows games
+Windows 刷新率助手 · Per-monitor refresh rate switching for selected Windows apps
 
-**1.3.0 预览版** · [下载与版本说明](https://github.com/HyViques/PulseHz/releases/tag/v1.3.0-preview.1)
+**1.3.0 预览版** · [下载与版本说明](https://github.com/HyViques/PulseHz/releases/tag/v1.3.0-preview.2)
 
-在双屏电脑上玩游戏时，可以让主屏保持 144 Hz，副屏临时降至 60 Hz。最后一个受监控的游戏退出后，PulseHz 会恢复原来的刷新率。
+在双屏电脑上运行指定程序时，可以让主屏保持 144 Hz，副屏临时降至 60 Hz。最后一个指定程序退出后，PulseHz 会恢复原来的刷新率。
 
 ![PulseHz monitor layout and refresh rates](screenshot.png)
 
 ## 使用
 
-1. 在游戏列表中添加正在运行的游戏，或选择游戏的 EXE 文件。
+1. 在「指定程序列表」中选择正在运行的程序，或浏览本地 EXE 文件。
 2. 对照显示器方位图，为每块屏幕选择目标刷新率或「保持原样」。
 3. 打开「自动调节」。关闭窗口后，程序会在系统托盘继续运行。右键托盘图标可恢复刷新率并退出。
 
-支持简体中文、繁體中文和 English。程序按路径识别游戏，并在游戏退出后等待约 4 秒再恢复。切换显示模式时，部分显示器可能短暂黑屏。
+支持简体中文、繁體中文和 English。PulseHz 按完整路径识别指定程序，最后一个指定程序退出约 4 秒后恢复刷新率。切换显示模式时，部分显示器可能短暂黑屏。
 
 ## 安装状态
 
@@ -24,7 +24,7 @@ Windows 游戏刷新率助手 · Per-monitor refresh rate switching for Windows 
 
 ## English
 
-Choose a game executable and set a lower refresh rate for each display you want to adjust. Enable **Auto switch**. PulseHz runs in the tray and restores the original rates when the last monitored game exits. Display mode changes may briefly blank a screen.
+Choose an application executable and set a lower refresh rate for each display you want to adjust. Enable **Auto switch**. PulseHz runs in the tray and restores the original rates when the last selected app exits. Display mode changes may briefly blank a screen.
 
 The x64 preview targets Windows 11 24H2 or later. It includes the PowerToys Command Palette extension. **The preview MSIX is unsigned and requires trusted signing before normal installation.**
 
@@ -35,3 +35,4 @@ Use Windows x64, PowerShell, the .NET 10 SDK and the Windows SDK. From the repos
     .\Build.ps1
 
 The script publishes both projects with the x64 runtime and produces PulseHz.msix. For Store submission, replace the development identity in Assets/AppxManifest.xml with the values assigned by Partner Center before building.
+

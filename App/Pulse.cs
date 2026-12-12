@@ -36,7 +36,7 @@ class Pulse:Window {
   }catch(Exception ex){control.ToolTip=ex.Message;}
  }
  static string exe=Environment.ProcessPath;
- List<string> games=new List<string>();
+ List<string> selectedApps=new List<string>();
  Dictionary<string,int> targets=new Dictionary<string,int>();
  Dictionary<string,int[]> originals=new Dictionary<string,int[]>();
  Dictionary<string,TextBlock> readings=new Dictionary<string,TextBlock>();
@@ -71,7 +71,7 @@ class Pulse:Window {
  void Save(){
   try{
    var lines=new List<string>{enabled.IsChecked==true?"on":"off"};
-   lines.AddRange(games.Select(g=>"g|"+g));
+   lines.AddRange(selectedApps.Select(g=>"g|"+g));
    lines.AddRange(targets.Select(t=>"t|"+t.Key+"|"+t.Value));
    lines.AddRange(originals.Select(t=>"r|"+t.Key+"|"+string.Join("|",t.Value)));
    File.WriteAllLines(cfg+".tmp",lines);
@@ -84,7 +84,7 @@ class Pulse:Window {
   foreach(var line in File.ReadAllLines(cfg)){
    var a=line.Split('|');
    if(line=="on")enabled.IsChecked=true;
-   if(a[0]=="g"&&a.Length==2)games.Add(a[1]);
+   if(a[0]=="g"&&a.Length==2)selectedApps.Add(a[1]);
    if(a[0]=="t"&&a.Length==3)targets[a[1]]=int.Parse(a[2]);
    if(a[0]=="r"&&a.Length==6)originals[a[1]]=a.Skip(2).Select(int.Parse).ToArray();
   }
@@ -133,9 +133,9 @@ class Pulse:Window {
   int[] levels={10,17,28,16,37,47,23,12,30,19,10,16,8};
   foreach(int level in levels)wave.Children.Add(new Border{Width=5,Height=level,CornerRadius=new CornerRadius(3),Margin=new Thickness(2,0,2,0),Background=ColorOf(level>34?"#D3C9FF":level>20?"#B5B3E2":level>12?"#8C8AAF":"#777695")});
   body.Children.Add(Card(Row(banner,wave),"#424154"));
-  var section=Row(Label(Lang.T("显示器"),17,"#ECE9FC",true),Label(Lang.T("游戏运行时的刷新率"),13,"#B5B3E2"));
+  var section=Row(Label(Lang.T("显示器"),17,"#ECE9FC",true),Label(Lang.T("指定程序运行时的刷新率"),13,"#B5B3E2"));
   section.Margin=new Thickness(2,9,3,12);body.Children.Add(section);body.Children.Add(panels);
-  var heading=Row(Label(Lang.T("游戏列表"),17,"#ECE9FC",true),Btn(Lang.T("＋  添加程序"),Picker,true));
+  var heading=Row(Label(Lang.T("指定程序列表"),17,"#ECE9FC",true),Btn(Lang.T("＋  添加程序"),Picker,true));
   heading.Margin=new Thickness(2,8,0,12);body.Children.Add(heading);body.Children.Add(list);
   if(initial){
   using(var stream=typeof(Pulse).Assembly.GetManifestResourceStream("Tray.ico"))
@@ -177,12 +177,12 @@ DrawList();UpdateState(false);
  void Changed(){Save();UpdateState(false);}
  void DrawList(){
   list.Children.Clear();
-  if(games.Count==0)list.Children.Add(Card(Label(Lang.T("从正在运行的程序中选择，或浏览本地 .exe 文件"),14,"#C7C4DE")));
-  foreach(var path in games){
+  if(selectedApps.Count==0)list.Children.Add(Card(Label(Lang.T("从正在运行的程序中选择，或浏览本地 .exe 文件"),14,"#C7C4DE")));
+  foreach(var path in selectedApps){
    string g=path;
    var info=new StackPanel();info.Children.Add(Label(Path.GetFileName(g)+(g==active?Lang.T("    ·    运行中"):""),15,"#ECE9FC",true));
    var file=Label(g,12,"#B5B3E2");file.ToolTip=g;file.Margin=new Thickness(0,4,12,0);info.Children.Add(file);
-   var gameRow=new DockPanel();gameRow.Children.Add(new Image{Source=new RunningApp(g).AppIcon,Width=30,Height=30,Margin=new Thickness(0,0,14,0)});gameRow.Children.Add(info);list.Children.Add(Card(Row(gameRow,Btn(Lang.T("移除"),()=>{games.Remove(g);DrawList();Changed();}))));
+   var appRow=new DockPanel();appRow.Children.Add(new Image{Source=new RunningApp(g).AppIcon,Width=30,Height=30,Margin=new Thickness(0,0,14,0)});appRow.Children.Add(info);list.Children.Add(Card(Row(appRow,Btn(Lang.T("移除"),()=>{selectedApps.Remove(g);DrawList();Changed();}))));
   }
  }
  sealed class RunningApp {
@@ -272,13 +272,13 @@ DrawList();UpdateState(false);
   return combo;
  }
  void Picker(){
-  var w=new Window{Owner=this,Title=Lang.T("添加游戏程序"),Width=520,Height=232,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Background,FontFamily=FontFamily,Icon=Icon};
+  var w=new Window{Owner=this,Title=Lang.T("添加指定程序"),Width=520,Height=232,ResizeMode=ResizeMode.NoResize,WindowStartupLocation=WindowStartupLocation.CenterOwner,Background=Background,FontFamily=FontFamily,Icon=Icon};
   w.Resources[typeof(ScrollBar)]=ScrollStyle();DarkTitle(w);
   var box=new StackPanel{Margin=new Thickness(24)};w.Content=box;
   box.Children.Add(Label(Lang.T("正在运行的程序"),17,"#ECE9FC",true));
   var combo=ProgramPicker();
   box.Children.Add(combo);
-  Action<string> add=f=>{if(!File.Exists(f)||!f.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)||games.Contains(f,StringComparer.OrdinalIgnoreCase)){MessageBox.Show(w,Lang.T("请选择有效且尚未添加的 EXE 文件。"));return;}games.Add(f);w.Close();DrawList();Changed();};
+  Action<string> add=f=>{if(!File.Exists(f)||!f.EndsWith(".exe",StringComparison.OrdinalIgnoreCase)||selectedApps.Contains(f,StringComparer.OrdinalIgnoreCase)){MessageBox.Show(w,Lang.T("请选择有效且尚未添加的 EXE 文件。"));return;}selectedApps.Add(f);w.Close();DrawList();Changed();};
   var actions=Row(Btn(Lang.T("浏览文件…"),()=>{var dlg=new OpenFileDialog{Filter=Lang.T("应用程序 (*.exe)")+"|*.exe"};if(dlg.ShowDialog(w)==true)add(dlg.FileName);}),Btn(Lang.T("添加到列表"),()=>{if(combo.SelectedItem!=null)add(((RunningApp)combo.SelectedItem).PathName);else combo.IsDropDownOpen=true;},true));
   actions.Margin=new Thickness(0,22,0,0);box.Children.Add(actions);
   w.ContentRendered+=(s,e)=>{combo.Focus();combo.IsDropDownOpen=true;};w.ShowDialog();
@@ -304,8 +304,8 @@ DrawList();UpdateState(false);
   return Card(map);
  }
  readonly Stopwatch exitDelay=new Stopwatch();
- string StableGame(bool on,string detected){
-  if(!on||detected!=null||active==null||!games.Contains(active)){
+ string StableApp(bool on,string detected){
+  if(!on||detected!=null||active==null||!selectedApps.Contains(active)){
    exitDelay.Reset();return detected;
   }
   if(!exitDelay.IsRunning)exitDelay.Start();
@@ -364,17 +364,17 @@ DrawList();UpdateState(false);
   try{
    bool on=!quit&&enabled.IsChecked==true;
    menuSwitch.Checked=enabled.IsChecked==true;
-   timer.Interval=TimeSpan.FromSeconds(!IsVisible&&(!on||games.Count==0)&&originals.Count==0?10:2);
-   if(!IsVisible&&!quit&&signature!=""&&(!on||games.Count==0)&&originals.Count==0)return;
-   string next=StableGame(on,on?games.FirstOrDefault(Apps.Running):null);
+   timer.Interval=TimeSpan.FromSeconds(!IsVisible&&(!on||selectedApps.Count==0)&&originals.Count==0?10:2);
+   if(!IsVisible&&!quit&&signature!=""&&(!on||selectedApps.Count==0)&&originals.Count==0)return;
+   string next=StableApp(on,on?selectedApps.FirstOrDefault(Apps.Running):null);
    if(next!=active){active=next;DrawList();}
    var screens=PanelInfo.All(false).ToList();error="";
    foreach(var p in screens)Apply(p,next!=null);
    var sig=string.Join("|",screens.Select(x=>x.id+x.name+x.width+"x"+x.height+"@"+x.hz+x.title+"@"+x.x+","+x.y));
    if(signature!=sig){signature=sig;DrawPanels();}
    foreach(var p in screens)if(readings.ContainsKey(p.id))readings[p.id].Text=p.hz+" Hz";
-   status.Text=error!=""?error:exitDelay.IsRunning?Lang.T("正在确认游戏是否已退出"):!on?Lang.T("自动调节已关闭"):next==null?Lang.T("正在等待游戏启动"):Lang.T("检测到  ")+Path.GetFileName(next);
-   notice.Text=originals.Count>0?Lang.T("已记录原刷新率，最后一个游戏退出时自动恢复"):games.Count==0?Lang.T("添加游戏并为需要调节的屏幕选择刷新率"):targets.Count==0?Lang.T("请选择需要降低的刷新率"):Lang.T("所有游戏共用下方设置，仅降低刷新率");
+   status.Text=error!=""?error:exitDelay.IsRunning?Lang.T("正在确认指定程序是否已退出"):!on?Lang.T("自动调节已关闭"):next==null?Lang.T("正在等待指定程序启动"):Lang.T("检测到  ")+Path.GetFileName(next);
+   notice.Text=originals.Count>0?Lang.T("已记录原刷新率，最后一个指定程序退出时自动恢复"):selectedApps.Count==0?Lang.T("添加指定程序并为需要调节的屏幕选择刷新率"):targets.Count==0?Lang.T("请选择需要降低的刷新率"):Lang.T("所有指定程序共用下方设置，仅降低刷新率");
    tray.Text="PulseHz · "+status.Text.Substring(0,Math.Min(45,status.Text.Length));
   }catch(Exception ex){status.Text=Lang.T("检测失败");notice.Text=ex.Message;error=ex.Message;}
   finally{busy=false;}
