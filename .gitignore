@@ -1,0 +1,8 @@
+bin/
+obj/
+.vs/
+*.user
+*.msix
+*.pfx
+*.key
+*.pdb

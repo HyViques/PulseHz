@@ -1,0 +1,17 @@
+﻿<Package xmlns:desktop="http://schemas.microsoft.com/appx/manifest/desktop/windows10" xmlns="http://schemas.microsoft.com/appx/manifest/foundation/windows10" xmlns:uap="http://schemas.microsoft.com/appx/manifest/uap/windows10" xmlns:uap3="http://schemas.microsoft.com/appx/manifest/uap/windows10/3" xmlns:com="http://schemas.microsoft.com/appx/manifest/com/windows10" xmlns:rescap="http://schemas.microsoft.com/appx/manifest/foundation/windows10/restrictedcapabilities" IgnorableNamespaces="desktop uap uap3 rescap">
+<Identity Name="HyViques.PulseHz" Publisher="CN=PulseHz" Version="1.3.0.0" ProcessorArchitecture="x64"/>
+<Properties><DisplayName>PulseHz</DisplayName><PublisherDisplayName>PulseHz</PublisherDisplayName><Logo>Logo.png</Logo></Properties>
+<Dependencies><TargetDeviceFamily Name="Windows.Desktop" MinVersion="10.0.26100.0" MaxVersionTested="10.0.26100.0"/></Dependencies>
+<Resources><Resource Language="zh-cn"/><Resource Language="zh-tw"/><Resource Language="en-us"/></Resources>
+<Applications>
+<Application Id="PulseHz" Executable="PulseHz.exe" EntryPoint="Windows.FullTrustApplication">
+<uap:VisualElements DisplayName="PulseHz" Description="PulseHz" Square150x150Logo="Logo.png" Square44x44Logo="Small.png" BackgroundColor="transparent"/>
+<Extensions><desktop:Extension Category="windows.startupTask" Executable="PulseHz.exe" EntryPoint="Windows.FullTrustApplication"><desktop:StartupTask TaskId="PulseHzLogin" Enabled="false" DisplayName="PulseHz"/></desktop:Extension></Extensions>
+</Application><Application Id="PulseDock" Executable="PulseDock.exe" EntryPoint="Windows.FullTrustApplication">
+<uap:VisualElements DisplayName="PulseHz" Description="显示各屏幕刷新率" Square150x150Logo="Logo.png" Square44x44Logo="Small.png" BackgroundColor="transparent" AppListEntry="none"/>
+<Extensions>
+<com:Extension Category="windows.comServer"><com:ComServer><com:ExeServer Executable="PulseDock.exe" Arguments="-RegisterProcessAsComServer" DisplayName="PulseHz"><com:Class Id="A39183F9-A644-4135-946B-88A374F34688" DisplayName="PulseHz"/></com:ExeServer></com:ComServer></com:Extension>
+<uap3:Extension Category="windows.appExtension"><uap3:AppExtension Name="com.microsoft.commandpalette" Id="PulseHzDock" PublicFolder="Public" DisplayName="PulseHz" Description="显示各屏幕刷新率"><uap3:Properties><CmdPalProvider><Activation><CreateInstance ClassId="A39183F9-A644-4135-946B-88A374F34688"/></Activation><SupportedInterfaces><Commands/></SupportedInterfaces></CmdPalProvider></uap3:Properties></uap3:AppExtension></uap3:Extension>
+</Extensions></Application></Applications>
+<Capabilities><rescap:Capability Name="runFullTrust"/></Capabilities></Package>
+
