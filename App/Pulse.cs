@@ -68,30 +68,58 @@ class Pulse:Window {
   c.Template=(ControlTemplate)XamlReader.Parse(@"<ControlTemplate xmlns='http://schemas.microsoft.com/winfx/2006/xaml/presentation' TargetType='CheckBox'><StackPanel Orientation='Horizontal'><ContentPresenter VerticalAlignment='Center' Margin='0,0,10,0'/><Border Name='track' CornerRadius='12' Width='42' Height='24' Background='#777695'><Ellipse Name='dot' Width='18' Height='18' Margin='3' Fill='#2B2B2B' HorizontalAlignment='Left'/></Border></StackPanel><ControlTemplate.Triggers><Trigger Property='IsChecked' Value='True'><Setter TargetName='track' Property='Background' Value='#D3C9FF'/><Setter TargetName='dot' Property='HorizontalAlignment' Value='Right'/></Trigger></ControlTemplate.Triggers></ControlTemplate>");
   return c;
  }
+ Profile CurrentProfile(){
+  return new Profile { Enabled=enabled.IsChecked==true, Language=Lang.Choice,
+   Apps=selectedApps, Targets=targets, Restore=originals };
+ }
  void Save(){
-  try{
-   var lines=new List<string>{enabled.IsChecked==true?"on":"off"};
-   lines.AddRange(selectedApps.Select(g=>"g|"+g));
-   lines.AddRange(targets.Select(t=>"t|"+t.Key+"|"+t.Value));
-   lines.AddRange(originals.Select(t=>"r|"+t.Key+"|"+string.Join("|",t.Value)));
-   File.WriteAllLines(cfg+".tmp",lines);
-   if(File.Exists(cfg))File.Replace(cfg+".tmp",cfg,null);else File.Move(cfg+".tmp",cfg);
-  }catch(Exception ex){throw new IOException(Lang.T("设置保存失败 ")+ex.Message);}
+  try { CurrentProfile().Save(cfg); }
+  catch(Exception ex){MessageBox.Show(Lang.T("设置保存失败 ")+ex.Message);}
+ }
+ void ApplyProfile(Profile profile){
+  selectedApps=profile.Apps;
+  targets=profile.Targets;
+  originals=profile.Restore;
+  enabled.IsChecked=profile.Enabled;
+  Lang.Choice=profile.Language;
+  Title=Lang.T("PulseHz  ·  刷新率助手");
  }
  void LoadSettings(){
   Directory.CreateDirectory(dir);
-  if(!File.Exists(cfg))return;
-  foreach(var line in File.ReadAllLines(cfg)){
-   var a=line.Split('|');
-   if(line=="on")enabled.IsChecked=true;
-   if(a[0]=="g"&&a.Length==2)selectedApps.Add(a[1]);
-   if(a[0]=="t"&&a.Length==3)targets[a[1]]=int.Parse(a[2]);
-   if(a[0]=="r"&&a.Length==6)originals[a[1]]=a.Skip(2).Select(int.Parse).ToArray();
+  try {
+   bool recovered;
+   ApplyProfile(Profile.Load(cfg,Lang.Choice,out recovered));
+   if(recovered) MessageBox.Show(Lang.T("已从备份恢复设置"));
+  } catch(Exception ex){
+   MessageBox.Show(Lang.T("无法读取配置，请从文件导入。")+"\n"+ex.Message);
   }
  }
+ void Transfer(bool importing){
+  FileDialog dialog=importing ? (FileDialog)new OpenFileDialog() : new SaveFileDialog{FileName="PulseHz.pulsehz"};
+  dialog.Filter="PulseHz (*.pulsehz)|*.pulsehz";
+  if(dialog.ShowDialog(this)!=true)return;
+  try{
+   if(!importing){
+    Profile.Write(dialog.FileName,CurrentProfile().Encode(true),null);
+    return;
+   }
+   var profile=Profile.Read(dialog.FileName,Lang.Choice,true);
+   if(MessageBox.Show(this,Lang.T("替换当前设置？指定程序数量 ")+profile.Apps.Count,
+       "PulseHz",MessageBoxButton.YesNo,MessageBoxImage.Question,MessageBoxResult.No)!=MessageBoxResult.Yes)return;
+   profile.Restore=originals;
+   Profile.Write(cfg+".before-import",CurrentProfile().Encode(true),null);
+   profile.Save(cfg);
+   ApplyProfile(profile);
+   Lang.Set(profile.Language);
+   active="";
+   exitDelay.Reset();
+   BuildContent(false);
+  }catch(Exception ex){MessageBox.Show(Lang.T("配置文件操作失败 ")+ex.Message);}
+ }
+
  public Pulse(){
   Resources[typeof(ScrollBar)]=ScrollStyle();DarkTitle(this);
-  Title=Lang.T("PulseHz  ·  刷新率助手");Width=728;Height=Math.Min(802,SystemParameters.WorkArea.Height-22);MinWidth=638;MinHeight=460;
+  Title=Lang.T("PulseHz  ·  刷新率助手");Width=728;Height=Math.Min(802,SystemParameters.WorkArea.Height-22);MinWidth=718;MinHeight=460;
   WindowStartupLocation=WindowStartupLocation.CenterScreen;
   Background=ColorOf("#2B2B2B");FontFamily=new FontFamily("Microsoft YaHei UI");FontSize=14;
   var icon=System.Drawing.Icon.ExtractAssociatedIcon(exe);
@@ -109,7 +137,7 @@ class Pulse:Window {
   brand.Children.Add(new Image{Source=Icon,Width=38,Height=38,Margin=new Thickness(0,0,11,0)});
   brand.Children.Add(Label("PulseHz",25,"#F4F0FF",true));
   enabled=Toggle(Lang.T("自动调节"),!initial&&enabled.IsChecked==true);
-  if(initial)LoadSettings();
+  if(initial){LoadSettings();enabled.Content=Lang.T("自动调节");}
   var language=new ComboBox{Width=155,Height=34,Margin=new Thickness(18,0,0,0),FontSize=13};
   StyleCombo(language);
   language.ItemsSource=new[]{Lang.T("跟随系统"),"简体中文","繁體中文","English"};
@@ -117,10 +145,16 @@ class Pulse:Window {
   language.SelectionChanged+=(sender,args)=>{
    int n=language.SelectedIndex;
    if(n<0||n==Lang.Choice)return;
-   try{Lang.Set(n);}catch(Exception ex){MessageBox.Show(ex.Message);language.SelectedIndex=Lang.Choice;return;}
+   try{Lang.Set(n);Save();}catch(Exception ex){MessageBox.Show(ex.Message);language.SelectedIndex=Lang.Choice;return;}
    BuildContent(false);
   };
   brand.Children.Add(language);
+  foreach(bool importing in new[]{true,false}){
+   var button=Btn(Lang.T(importing?"导入配置":"导出配置"),()=>Transfer(importing));
+   button.Margin=new Thickness(8,0,0,0);
+   button.Padding=new Thickness(9,0,9,0);
+   brand.Children.Add(button);
+  }
   var top=Row(brand,enabled);top.Margin=new Thickness(0,0,0,18);DockPanel.SetDock(top,Dock.Top);shell.Children.Add(top);
   boot=Toggle(Lang.T("开机自启"),false);
   BindStartup(boot);
@@ -399,5 +433,3 @@ DrawList();UpdateState(false);
   }
  }
 }
-
-

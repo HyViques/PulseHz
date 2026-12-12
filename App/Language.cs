@@ -18,6 +18,12 @@ static class Lang {
   }
   if(mode==1)return key;
   switch(key){
+   case "导入配置": return mode==2?"匯入設定":"Import";
+   case "导出配置": return mode==2?"匯出設定":"Export";
+   case "已从备份恢复设置": return mode==2?"已從備份還原設定":"Settings restored from backup.";
+   case "无法读取配置，请从文件导入。": return mode==2?"無法讀取設定，請從檔案匯入。":"Unable to load settings. Import a saved profile.";
+   case "替换当前设置？指定程序数量 ": return mode==2?"取代目前設定？指定程式數量 ":"Replace settings? Number of selected apps: ";
+   case "配置文件操作失败 ": return mode==2?"設定檔操作失敗 ":"Profile operation failed. ";
    case "设置保存失败 ": return mode==2?"無法儲存設定 ":"Could not save settings. ";
    case "PulseHz  ·  刷新率助手": return mode==2?"PulseHz  ·  更新頻率助手":"PulseHz  ·  Refresh Rate Manager";
    case "自动调节": return mode==2?"自動調整":"Auto switch";
@@ -65,4 +71,3 @@ static class Lang {
   }
  }
 }
-

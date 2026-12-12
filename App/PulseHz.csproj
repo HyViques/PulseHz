@@ -3,7 +3,7 @@
 <OutputType>WinExe</OutputType>
 <TargetFramework>net10.0-windows10.0.26100.0</TargetFramework>
 <UseWPF>true</UseWPF><UseWindowsForms>true</UseWindowsForms>
-<ApplicationIcon>Hz.ico</ApplicationIcon><Version>1.3.0</Version>
+<ApplicationIcon>Hz.ico</ApplicationIcon><Version>1.4.0</Version>
 </PropertyGroup>
 <ItemGroup><EmbeddedResource Include="Tray.ico" LogicalName="Tray.ico"/></ItemGroup>
 </Project>
