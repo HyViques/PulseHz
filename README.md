@@ -1,5 +1,17 @@
 # PulseHz
 
+Choose an application executable and set a lower refresh rate for each display you want to adjust. Enable **Auto switch**. PulseHz runs in the tray and restores the original rates when the last selected app exits. Display mode changes may briefly blank a screen.
+
+The x64 preview targets Windows 11 24H2 or later. It includes the PowerToys Command Palette extension. **The preview MSIX is unsigned and requires trusted signing before normal installation.**
+
+## Build
+
+Use Windows x64, PowerShell, the .NET 10 SDK and the Windows SDK. From the repository root, run the following with MakeAppx on PATH, or pass its full path using the -MakeAppx parameter.
+
+    .\Build.ps1
+
+The script publishes both projects with the x64 runtime and produces PulseHz.msix. For Store submission, replace the development identity in Assets/AppxManifest.xml with the values assigned by Partner Center before building.
+
 Windows 刷新率助手 · Per-monitor refresh rate switching for selected Windows apps
 
 **1.3.0 预览版** · [下载与版本说明](https://github.com/HyViques/PulseHz/releases/tag/v1.3.0-preview.2)
@@ -22,17 +34,5 @@ Windows 刷新率助手 · Per-monitor refresh rate switching for selected Windo
 
 当前 MSIX 是供开发者检查和签名的未签名构建。普通 Windows 环境需要受信任的签名才能安装。商店签名版待发布。
 
-## English
 
-Choose an application executable and set a lower refresh rate for each display you want to adjust. Enable **Auto switch**. PulseHz runs in the tray and restores the original rates when the last selected app exits. Display mode changes may briefly blank a screen.
-
-The x64 preview targets Windows 11 24H2 or later. It includes the PowerToys Command Palette extension. **The preview MSIX is unsigned and requires trusted signing before normal installation.**
-
-## Build
-
-Use Windows x64, PowerShell, the .NET 10 SDK and the Windows SDK. From the repository root, run the following with MakeAppx on PATH, or pass its full path using the -MakeAppx parameter.
-
-    .\Build.ps1
-
-The script publishes both projects with the x64 runtime and produces PulseHz.msix. For Store submission, replace the development identity in Assets/AppxManifest.xml with the values assigned by Partner Center before building.
 
