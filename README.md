@@ -2,50 +2,54 @@
 
 **Per-monitor refresh rate switching for selected Windows applications.**
 
-PulseHz automatically adjusts the refresh rates of your displays when selected applications are running, and restores their original refresh rates when those applications close.
+PulseHz automatically adjusts the refresh rates of your displays while selected applications are running, then restores the original refresh rates when those applications close.
 
 ## Download
 
-**[Get PulseHz from Microsoft Store](MICROSOFT_STORE_URL)**
+<p align="center">
+  <a href="https://apps.microsoft.com/detail/9pp1gqz1hfml?hl=zh-CN&gl=US">
+    <strong>Get PulseHz from Microsoft Store</strong>
+  </a>
+</p>
 
-The Microsoft Store is the recommended way to install PulseHz and receive official app updates.
+The Microsoft Store is the recommended way to install PulseHz.
 
 [GitHub Releases](https://github.com/HyViques/PulseHz/releases) · [Report an Issue](https://github.com/HyViques/PulseHz/issues)
 
 ## Features
 
 - **Per-monitor refresh rate control** — Configure refresh rates independently for each display.
-- **Application-based switching** — Select the applications that trigger automatic refresh rate changes.
-- **Automatic restoration** — Restore original display refresh rates when the last selected application exits.
-- **System tray integration** — Run quietly in the background.
-- **PowerToys Command Palette integration** — Access PulseHz through Command Palette.
+- **Application-based switching** — Choose which applications trigger automatic refresh rate changes.
+- **Automatic restoration** — Restore the original display refresh rates when the last selected application exits.
+- **System tray integration** — Keep PulseHz running quietly in the background.
+- **PowerToys Command Palette integration** — Access PulseHz through the PowerToys Command Palette.
 - **Settings import and export** — Back up and transfer your configuration using `.pulsehz` files.
 - **Automatic settings recovery** — Recover configuration from backup files if the primary settings file is missing or damaged.
 
 ## How It Works
 
-1. Select the application executables you want PulseHz to monitor.
-2. Configure the target refresh rate for each display.
+1. Add the application executables you want PulseHz to monitor.
+2. Set the target refresh rate for each display you want to adjust.
 3. Enable **Auto switch**.
-4. PulseHz monitors the selected applications and adjusts display refresh rates automatically.
+4. PulseHz monitors the selected applications and applies your configured display refresh rates.
 5. When the last selected application exits, PulseHz restores the original refresh rates.
 
-**Note:** Display mode changes may briefly cause a screen to go black while the refresh rate is being changed.
+**Note:** Changing a display mode may briefly cause the screen to go black.
 
-## Requirements
+## System Requirements
 
-- Windows 11 (24H2 or later for the currently documented build).
+- Windows 11, version 24H2 or later.
 - x64 architecture.
 
 ## Settings and Recovery
 
-PulseHz supports exporting and importing application profiles, display refresh rates, language preferences, and automatic switching settings.
+PulseHz can export and import application selections, display refresh rates, language preferences, and automatic switching settings.
 
 - Export your configuration to a `.pulsehz` file.
-- Import a configuration with validation and confirmation before replacing existing settings.
-- Automatically recover settings from backup files if the primary configuration is unavailable.
+- Import a configuration after validation and confirmation before existing settings are replaced.
+- Recover settings from backup files if the primary configuration is missing or damaged.
 
-Sign-in startup settings are device-specific.
+Sign-in startup settings are specific to each device.
 
 ## Building from Source
 
@@ -70,7 +74,7 @@ The script publishes both projects for x64 and produces the MSIX package.
 
 For Microsoft Store packaging, configure the application identity in `Assets/AppxManifest.xml` using the values assigned by Partner Center.
 
-## Screenshots
+## Screenshot
 
 ![PulseHz monitor layout and refresh rates](screenshot.png)
 
