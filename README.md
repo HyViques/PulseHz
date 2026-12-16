@@ -1,26 +1,79 @@
 # PulseHz
 
-· Per-monitor refresh rate switching for selected Windows apps
+**Per-monitor refresh rate switching for selected Windows applications.**
 
-Choose an application executable and set a lower refresh rate for each display you want to adjust. Enable **Auto switch**. PulseHz runs in the tray and restores the original rates when the last selected app exits. Display mode changes may briefly blank a screen.
+PulseHz automatically adjusts the refresh rates of your displays when selected applications are running, and restores their original refresh rates when those applications close.
 
-The x64 preview targets Windows 11 24H2 or later. It includes the PowerToys Command Palette extension. **The preview MSIX is unsigned and requires trusted signing before normal installation.**
+## Download
 
-## Settings and recovery
+**[Get PulseHz from Microsoft Store](MICROSOFT_STORE_URL)**
 
-[Download PulseHz 1.4.0](https://github.com/HyViques/PulseHz/releases/tag/v1.4.0). The EXE installs the desktop app. The combined MSIX includes the PowerToys Command Palette extension.
+The Microsoft Store is the recommended way to install PulseHz and receive official app updates.
 
-Use **Export** to save selected executable paths, display rates, language and automatic switching to a .pulsehz file. Paths can include your username. **Import** validates the file and asks before replacing settings. Sign-in startup is device-specific.
+[GitHub Releases](https://github.com/HyViques/PulseHz/releases) · [Report an Issue](https://github.com/HyViques/PulseHz/issues)
 
-PulseHz reads existing settings.txt files. If the file is missing or damaged, it tries settings.txt.bak and then settings.txt.previous. To undo an import, copy settings.txt.before-import to a .pulsehz file and import it.
+## Features
 
-## Build
+- **Per-monitor refresh rate control** — Configure refresh rates independently for each display.
+- **Application-based switching** — Select the applications that trigger automatic refresh rate changes.
+- **Automatic restoration** — Restore original display refresh rates when the last selected application exits.
+- **System tray integration** — Run quietly in the background.
+- **PowerToys Command Palette integration** — Access PulseHz through Command Palette.
+- **Settings import and export** — Back up and transfer your configuration using `.pulsehz` files.
+- **Automatic settings recovery** — Recover configuration from backup files if the primary settings file is missing or damaged.
 
-Use Windows x64, PowerShell, the .NET 10 SDK and the Windows SDK. From the repository root, run the following with MakeAppx on PATH, or pass its full path using the -MakeAppx parameter.
+## How It Works
 
-    .\Build.ps1
+1. Select the application executables you want PulseHz to monitor.
+2. Configure the target refresh rate for each display.
+3. Enable **Auto switch**.
+4. PulseHz monitors the selected applications and adjusts display refresh rates automatically.
+5. When the last selected application exits, PulseHz restores the original refresh rates.
 
-The script publishes both projects with the x64 runtime and produces PulseHz.msix. For Store submission, replace the development identity in Assets/AppxManifest.xml with the values assigned by Partner Center before building.
+**Note:** Display mode changes may briefly cause a screen to go black while the refresh rate is being changed.
 
+## Requirements
+
+- Windows 11 (24H2 or later for the currently documented build).
+- x64 architecture.
+
+## Settings and Recovery
+
+PulseHz supports exporting and importing application profiles, display refresh rates, language preferences, and automatic switching settings.
+
+- Export your configuration to a `.pulsehz` file.
+- Import a configuration with validation and confirmation before replacing existing settings.
+- Automatically recover settings from backup files if the primary configuration is unavailable.
+
+Sign-in startup settings are device-specific.
+
+## Building from Source
+
+### Requirements
+
+- Windows x64
+- PowerShell
+- .NET 10 SDK
+- Windows SDK
+
+### Build
+
+Run the following command from the repository root:
+
+```powershell
+.\Build.ps1
+```
+
+Make sure `MakeAppx` is available on `PATH`, or specify its location using the `-MakeAppx` parameter.
+
+The script publishes both projects for x64 and produces the MSIX package.
+
+For Microsoft Store packaging, configure the application identity in `Assets/AppxManifest.xml` using the values assigned by Partner Center.
+
+## Screenshots
 
 ![PulseHz monitor layout and refresh rates](screenshot.png)
+
+---
+
+**PulseHz** · Built by [HyViques](https://github.com/HyViques)
